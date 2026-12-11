@@ -82,7 +82,7 @@ final class UsuarioValidation{
         $longBytes = strlen($passw);
 
         if($longBytes < self::MINLONGPASSW || $longBytes > self::MAXLONGPASSW){
-            sprintf('La longitud de la contraseña debe estar entre %d y %d caracteres', self::MINLONGPASSW, self::MAXLONGPASSW);
+            throw new InvalidArgumentException(sprintf('La longitud de la contraseña debe estar entre %d y %d caracteres', self::MINLONGPASSW, self::MAXLONGPASSW));
         }
 
         return true;
