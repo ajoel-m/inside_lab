@@ -9,16 +9,16 @@ class AuditoriaRepository{
     }
 
     public function listar(string $accion ='', ?DateTimeImmutable $fechaHasta = null): ?array{
-        $sql = 'SELECT id, usuario_id, accion, fecha FROM registros WHERE 1=1';
+        $sql = 'SELECT r.id as id, r.usuario_id as usuario_id, u.nombre as usuario, r.accion as accion, r.fecha as fecha FROM registros r INNER JOIN usuarios u ON u.id = r.usuario_id WHERE 1=1';
         $params=[];
 
         if($accion !==''){
-            $sql .= ' AND accion = :accion';
+            $sql .= ' AND r.accion = :accion';
             $params['accion'] = $accion;
         }
 
         if($fechaHasta !== null){
-            $sql .= ' AND fecha <= :fecha_hasta';
+            $sql .= ' AND r.fecha <= :fecha_hasta';
             $params['fecha'] = $fechaHasta->format('Y-m-d H:i:s');
         }
 

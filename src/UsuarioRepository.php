@@ -43,4 +43,14 @@ final class UsuarioRepository{
         }
         return Usuario::desdeFila($salida);
     }
+
+    public function buscarPorId(int $id): mixed{
+        $sql = 'SELECT id, nombre, correo, clave, rol FROM usuarios WHERE id = :id';
+        $params['id'] = $id;
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        
+        $usuario = Usuario::desdeFila($stmt->fetch());
+        return $usuario;
+    }
 }
