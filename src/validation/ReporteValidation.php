@@ -86,5 +86,32 @@ final class ReporteValidation{
         }
         throw new InvalidArgumentException('El campo de reserva es inválido');
     }
+
+    public static function validarReporteFecha(mixed $fecha):?DateTimeImmutable{
+        $dt = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $fecha);
+        if($dt === false){
+            throw new InvalidArgumentException('El formato de fecha es inválido');
+        }
+        $errors = DateTimeImmutable::getLastErrors();
+        if($errors !== false && ($errors['warning_count'] >0 || $errors['error_count'] >0)){
+            throw new InvalidArgumentException('El formato de fecha es inváluido');
+        }
+
+        if($dt->format('Y-m-d H:i:s') !== $fecha){
+            throw new InvalidArgumentException('El formato de fecha es inválido');
+        }
+
+        return $dt;
+    }
+
+    public static function validarCodigo(mixed $codigo): ?string{
+        if(!is_string($codigo)){
+            throw new InvalidArgumentException('El formato del código es inválido');
+        }
+        // ahi lo dejo porque tendria que validar por cada letra ingresada si el codigo es valido 
+        // y luego unirlo con las coincidencias del titulo. Pero, el titulo no tiene restricción de
+        // guiones, números o mayúsculas, así que no hay problema con solo validar la entrada de la búsqueda 
+        // con el validador del título
+    }
 }
 

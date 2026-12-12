@@ -3,10 +3,12 @@ declare(strict_types=1);
 
 function iniciarSesionSegura():void{
     if(session_status() === PHP_SESSION_NONE){
-        session_start([
-            'cookie_httponly' => true,
-            'cookie_secure' => false,
-            'cookie_samesite' => 'Lax'
+        session_set_cookie_params([
+            'lifetime' => time() + 3600,
+            'httponly' => true,
+            'path' => '/',
+            'secure' => false,
+            'samesite' => 'Lax'
         ]);
     }
 }

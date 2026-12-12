@@ -25,8 +25,12 @@ class Reporte{
             fecha_creado: new DateTimeImmutable((string) $fila['fecha_creado'])
         );
     }
-    public function getCodigoClave(): string {
-        return $this->codigo_clave;
-    }
+    public function getId(): int {return $this->id;}
+    public function getUsuarioId(): int {return $this->usuario_id;}
+    public function getTitulo(): string {return $this->titulo;}
+    public function getDetalle(): string {return $this->detalle;}
+    public function getEsReservado(): bool {return $this->es_reservado;}
+    public function getCreadoEn(): DateTimeImmutable {return $this->fecha_creado;}
+    public function getCodigoClave(): string {return $this->codigo_clave;}
 
 }

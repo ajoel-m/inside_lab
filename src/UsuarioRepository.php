@@ -32,5 +32,15 @@ final class UsuarioRepository{
         }
         return $usuarios;
     }
-    
+    public function buscarPorCorreo(string $correo): mixed{
+        $sql = 'SELECT id, nombre, correo, clave, rol FROM usuarios WHERE correo = :correo';
+        $params['correo'] = $correo;
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        $salida = $stmt->fetch();
+        if(!is_array($salida)){
+            return null;
+        }
+        return Usuario::desdeFila($salida);
+    }
 }

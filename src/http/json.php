@@ -14,3 +14,12 @@ function response(int $code, bool $ok, mixed $data=null, ?string $error=null): v
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     exit;
 }
+
+function getJsonInput(): array{
+    $raw = file_get_contents("php://input");
+    if($raw === null || $raw===''){
+        return [];
+    }
+    $data = json_decode($raw, true);
+    return is_array($data) ? $data : [];
+}

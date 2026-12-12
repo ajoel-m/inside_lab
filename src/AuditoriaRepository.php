@@ -8,7 +8,7 @@ class AuditoriaRepository{
         private readonly PDO $pdo){
     }
 
-    public function listar(string $accion ='', ?DateTimeImmutable $fechaHasta = null): array{
+    public function listar(string $accion ='', ?DateTimeImmutable $fechaHasta = null): ?array{
         $sql = 'SELECT id, usuario_id, accion, fecha FROM registros WHERE 1=1';
         $params=[];
 
