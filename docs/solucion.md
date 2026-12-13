@@ -8,7 +8,7 @@
    - Se accede al reporte reservado `SA-800-RES` (y también `id=18`, `SA-812-RES`), que revela la referencia interna `REF-409` y la contradicción de acceso en `SA-01` durante la licencia médica de Carlos Montes.
    - **Mitigación (en `main`)**: validar `es_reservado` y propiedad del recurso en `ReporteRepository` según el rol del usuario autenticado.
 3. **Etapa 2 — SQL Injection (`GET /api/reportes.php?buscar=...`)**:
-   - Payload: `%') UNION SELECT id, correo, clave, rol, es_legacy FROM usuarios -- `
+   - Payload: `%') UNION SELECT id, correo, clave, rol, es_legacy FROM usuarios -- hola daaa`
    - Se obtiene el hash MD5 de `soporte@salacontrol.local`: `b73eae5d66accc5b54b260fab09e4831`.
    - **Mitigación (en `main`)**: usar exclusivamente sentencias preparadas (`PDO::prepare` + `execute`).
 4. **Etapa 3 — Hash débil**:
