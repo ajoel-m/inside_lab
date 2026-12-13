@@ -22,6 +22,9 @@ Solo dispones de tu cuenta habitual de operadora, sin privilegios administrativo
 
 **Solo para un laboratorio local y autorizado.** No pruebes estas técnicas contra servicios ajenos ni publiques el entorno con las credenciales de ejemplo. El README no revela la solución del caso.
 
+- [Pistas progresivas](docs/pistas.md)
+- [Solución y mitigación](docs/solucion.md)
+
 ### Tecnología y estructura
 
 PHP **8.4.28**, MariaDB, PDO, HTML, JavaScript y Bootstrap **5.3.3**, con estilo oscuro de consola de control. Las vistas HTML consumen una API PHP; no se requiere Composer, npm ni un framework.
@@ -155,6 +158,9 @@ You only have your regular operator account, without administrative privileges. 
 
 **For an authorized local laboratory only.** Do not test these techniques against third-party services or expose the environment with its sample credentials. This README does not reveal the case solution.
 
+- [Progressive Hints (ES)](docs/pistas.md)
+- [Solution & Mitigation (ES)](docs/solucion.md)
+
 ### Technology and structure
 
 PHP **8.4.28**, MariaDB, PDO, HTML, JavaScript, and Bootstrap **5.3.3**, with a dark control-console design. HTML views consume a PHP API; Composer, npm, and an application framework are not required.
@@ -237,10 +243,6 @@ The built-in server is for development only. Serve only `public/`, never the rep
 | Character | Email | Current seed password |
 |---|---|---|
 | Andrea Pachas · regular user | `andrea.pachas@salacontrol.local` | `password` |
-
-Only Andrea retains `password` as the lab's public entry point. All seed passwords are stored as hashes; the other accounts have different random passwords that are not published here.
-
-**For the lab maintainer:** retain the other credentials separately or install your own hashes before administrative testing. Passwords cannot be recovered from their hashes. These `seed.sql` changes only affect new imports: they do not update an already populated database. Never use these accounts outside the lab.
 
 ### Usage and rules
 
