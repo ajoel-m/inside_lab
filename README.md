@@ -41,7 +41,15 @@ logs/            Directorio previsto para logs privados
 
 ### Preparación local
 
-Necesitas PHP CLI con `pdo_mysql`, `mbstring` y sesiones, MariaDB disponible y un navegador moderno. Bootstrap se descarga de un CDN: la apariencia completa requiere acceso a ese recurso.
+Con Docker y Docker Compose puedes levantar o reiniciar todo el laboratorio (PHP + MariaDB aislada) en un solo comando:
+
+```sh
+bash scripts/reset.sh
+```
+
+La aplicación queda disponible únicamente en `http://127.0.0.1:8080/login.html` y MariaDB permanece sin puerto publicado.
+
+Si prefieres una instalación manual sin Docker, necesitas PHP CLI con `pdo_mysql`, `mbstring` y sesiones, MariaDB disponible y un navegador moderno. Bootstrap se descarga de un CDN: la apariencia completa requiere acceso a ese recurso.
 
 **1. Inicializa una base aislada.** Desde la raíz del proyecto, abre el cliente con una cuenta administrativa autorizada; adapta `root` a tu instalación:
 
@@ -95,7 +103,7 @@ El servidor integrado es solo para desarrollo. Sirve exclusivamente `public/`, n
 
 | Personaje | Correo | Contraseña del seed actual |
 |---|---|---|
-| Andrea Pachas · usuaria | `andrea.salgado@salacontrol.local` | `password` |
+| Andrea Pachas · usuaria | `andrea.pachas@salacontrol.local` | `password` |
 
 El nombre del personaje cambió; se conserva su correo original para no modificar la credencial de acceso. Solo Andrea mantiene `password` como entrada pública del laboratorio. Todas las contraseñas del seed se almacenan como hashes; las demás cuentas tienen contraseñas aleatorias diferentes que no se publican aquí.
 
@@ -123,11 +131,12 @@ El limitador usa un archivo JSON pequeño, protegido con bloqueo de archivo y cl
 
 El seed incluye una entrega de turno pública que permite empezar a comparar horarios y contexto operativo desde el panel de Andrea. Es una pista, no una prueba de culpabilidad. No se modifica una base ya importada.
 
-### Alcance actual
+### Alcance actual (versión CTF)
 
-Esta es la **base segura del laboratorio**: incorpora sesiones, roles, CSRF, consultas preparadas y auditoría de acciones. No hay una ruta intencional de explotación para que Andrea obtenga permisos administrativos. La futura variante con vectores de ataque debe mantenerse separada; el reto completo de explotación no está disponible en esta versión. La comparación SQLi vulnerable y la cookie de preferencia de interfaz del planteamiento original **todavía no están implementadas**. No existe un interruptor de modo vulnerable.
+Esta es la **variante educativa vulnerable** del laboratorio (`ctf-lab`), diseñada para investigar el incidente paso a paso desde la cuenta de Andrea hasta administración y ejecución controlada dentro del contenedor. La referencia segura original se conserva en la rama `main`.
 
-La instalación local debe comprobarse con tu MariaDB y navegador; este proyecto no constituye una certificación de seguridad ni un despliegue listo para producción.
+- [Pistas progresivas](docs/pistas.md)
+- [Solución y mitigación](docs/solucion.md)
 
 ---
 
@@ -168,7 +177,15 @@ logs/            Intended location for private logs
 
 ### Local setup
 
-You need PHP CLI with `pdo_mysql`, `mbstring`, and sessions, an available MariaDB server, and a modern browser. Bootstrap loads from a CDN: the complete appearance requires access to that resource.
+With Docker and Docker Compose, you can start or reset the entire lab (PHP + isolated MariaDB) in a single command:
+
+```sh
+bash scripts/reset.sh
+```
+
+The web app is exposed only on `http://127.0.0.1:8080/login.html` and MariaDB has no published port.
+
+If you prefer a manual setup without Docker, you need PHP CLI with `pdo_mysql`, `mbstring`, and sessions, an available MariaDB server, and a modern browser. Bootstrap loads from a CDN: the complete appearance requires access to that resource.
 
 **1. Initialize an isolated database.** From the project root, open the client with an authorized administrative account; replace `root` as required by your installation:
 
@@ -222,7 +239,7 @@ The built-in server is for development only. Serve only `public/`, never the rep
 
 | Character | Email | Current seed password |
 |---|---|---|
-| Andrea Pachas · regular user | `andrea.salgado@salacontrol.local` | `password` |
+| Andrea Pachas · regular user | `andrea.pachas@salacontrol.local` | `password` |
 
 The character's name changed; her original email remains unchanged to preserve the login credential. Only Andrea retains `password` as the lab's public entry point. All seed passwords are stored as hashes; the other accounts have different random passwords that are not published here.
 
@@ -250,8 +267,9 @@ The limiter uses a small JSON file, protected by file locking and hashed canonic
 
 The seed includes a routine public handover report, allowing Andrea to begin correlating times and operational context from her panel. It is a clue, not proof of guilt. Already imported databases are not updated.
 
-### Current scope
+### Current scope (CTF version)
 
-This is the lab's **secure baseline**: it includes sessions, roles, CSRF, prepared queries, and action auditing. There is no intentional exploitation path for Andrea to acquire administrative permissions. A future attack-vector variant must remain separate; the full exploitation challenge is not available in this version. The original exercise's vulnerable SQLi comparison and interface-preference cookie **are not implemented yet**. There is no vulnerable-mode switch.
+This is the **educational vulnerable variant** (`ctf-lab`), designed to investigate the incident step by step from Andrea's account to administrative access and controlled command execution inside the container. The original secure baseline is preserved on the `main` branch.
 
-Verify your local installation against your MariaDB server and browser; this project is neither a security certification nor a production-ready deployment.
+- [Progressive Hints (ES)](docs/pistas.md)
+- [Solution & Mitigation (ES)](docs/solucion.md)

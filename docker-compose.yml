@@ -1,0 +1,45 @@
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: inside_lab
+      MARIADB_USER: app_php
+      MARIADB_PASSWORD: inside_lab_ctf_db_pass
+      MARIADB_ROOT_PASSWORD: inside_lab_ctf_root_pass
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    networks:
+      - ctf_net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: inside_lab
+      DB_USER: app_php
+      DB_PASSWORD: inside_lab_ctf_db_pass
+    networks:
+      - ctf_net
+
+volumes:
+  db_data:
+
+networks:
+  ctf_net:
+    driver: bridge

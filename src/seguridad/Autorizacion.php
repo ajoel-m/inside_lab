@@ -10,7 +10,7 @@ function requireAuth(): array
     $nombre = $_SESSION['nombre'] ?? null;
     $rol = $_SESSION['rol'] ?? null;
     if (!is_int($id) || $id < 1 || !is_string($nombre)
-        || !in_array($rol, ['usuario', 'administrador'], true)) {
+        || !in_array($rol, ['usuario', 'soporte', 'administrador'], true)) {
         response(401, false, null, 'No autenticado. Inicia sesión primero');
     }
     return ['usuario_id' => $id, 'nombre' => $nombre, 'rol' => $rol];

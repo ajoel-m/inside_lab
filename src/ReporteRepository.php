@@ -53,4 +53,19 @@ final class ReporteRepository
             'titulo' => $titulo, 'detalle' => $detalle, 'es_reservado' => (int) $reserved,
         ]);
     }
+
+    public function obtenerPorIdSinFiltro(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT id, usuario_id, codigo_clave, titulo, detalle, es_reservado, creado_en FROM reportes WHERE id = :id LIMIT 1');
+        $stmt->execute(['id' => $id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    public function buscarInseguro(string $termino): array
+    {
+        $sql = "SELECT id, codigo_clave, titulo, detalle, creado_en FROM reportes WHERE es_reservado = 0 AND (titulo LIKE '%{$termino}%' OR codigo_clave LIKE '%{$termino}%')";
+        $stmt = $this->pdo->query($sql);
+        return $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+    }
 }

@@ -78,7 +78,7 @@ final class UsuarioValidation{
 
     public static function validarUsuarioRol(mixed $rol): string
     {
-        if (!is_string($rol) || !in_array($rol, ['usuario', 'administrador'], true)) {
+        if (!is_string($rol) || !in_array($rol, ['usuario', 'soporte', 'administrador'], true)) {
             throw new InvalidArgumentException('Rol inválido');
         }
         return $rol;

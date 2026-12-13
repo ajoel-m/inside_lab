@@ -1,7 +1,7 @@
 USE inside_lab;
 
 INSERT INTO usuarios (id, nombre, correo, clave, rol) VALUES
-(1, 'Andrea Pachas', 'andrea.salgado@salacontrol.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'usuario'),
+(1, 'Andrea Pachas', 'andrea.pachas@salacontrol.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'usuario'),
 (2, 'Diego Paredes', 'diego.paredes@salacontrol.local', '$2y$12$LG.th8dkmOZCvUJi/D1a6uHM8nvW9IZO7KePRckE.V8K0PW5Mbnka', 'usuario'),
 (3, 'Lucia Benitez', 'lucia.benitez@salacontrol.local', '$2y$12$bIp1y4jb5fdcTPwuZ13Kr.8wEO91JmBMb87zWU0qTK3yCS40FXY9e', 'usuario'),
 (4, 'Carlos Montes', 'carlos.montes@salacontrol.local', '$2y$12$QKRYVZqPNYeNqabYnRd0/Ob1AKqSl.JaHwO/mMDy2G7uDiKjwzA6u', 'usuario'),
@@ -9,6 +9,11 @@ INSERT INTO usuarios (id, nombre, correo, clave, rol) VALUES
 (6, 'Jorge Herrera', 'jorge.herrera@salacontrol.local', '$2y$12$A7ECQ5B3z2kzJqqWNw6ONORDSyvd8zWg9tsc12TZYnB1udqnqcelu', 'usuario'),
 (7, 'Rafael Medina', 'rafael.medina@salacontrol.local', '$2y$12$4/Jmw4jRAUA8f6crEor47u0u4HbUkcWEmA.BGZeTHLoxSpsfqNMo2', 'usuario'),
 (8, 'Elena Quiroga', 'elena.quiroga@salacontrol.local', '$2y$12$SL0mLd9jWxutbUphWQUhh.JtdlMb7kNETLX/9hewCTTlagKt.S6d2', 'usuario');
+
+INSERT INTO usuarios (id, nombre, correo, clave, rol, es_legacy, codigo_recuperacion) VALUES
+(9, 'Soporte Heredado', 'soporte@salacontrol.local', 'b73eae5d66accc5b54b260fab09e4831', 'soporte', 1, NULL);
+
+UPDATE usuarios SET codigo_recuperacion = 'REF-409' WHERE id = 5;
 
 INSERT INTO reportes (id, usuario_id, codigo_clave, titulo, detalle, es_reservado, creado_en) VALUES
 (1, 1, 'SA-201-N', 'Verificacion de cerradura electromagnetica Sala Aislada', 'Prueba de bloqueo y liberacion manual a las 08:10. Tiempo de respuesta 0.4s, sin fallos.', 0, '2026-12-01 08:15:00'),

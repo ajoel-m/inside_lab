@@ -9,7 +9,9 @@ CREATE TABLE usuarios (
     nombre VARCHAR(100) NOT NULL,
     correo VARCHAR(150) NOT NULL UNIQUE,
     clave VARCHAR(255) NOT NULL,
-    rol VARCHAR(20) NOT NULL DEFAULT 'usuario'
+    rol VARCHAR(20) NOT NULL DEFAULT 'usuario',
+    es_legacy TINYINT(1) NOT NULL DEFAULT 0,
+    codigo_recuperacion VARCHAR(64) NULL
 );
 
 CREATE TABLE reportes (

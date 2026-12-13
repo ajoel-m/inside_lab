@@ -22,6 +22,9 @@ try {
     $usuario = verifyLoginForAccount($candidate, function () use ($candidate, $password): ?Usuario {
 
         $hash = $candidate?->getClave() ?? '$2y$12$4/Jmw4jRAUA8f6crEor47u0u4HbUkcWEmA.BGZeTHLoxSpsfqNMo2';
+        if ($candidate !== null && preg_match('/^[a-f0-9]{32}$/i', $hash) === 1) {
+            return hash_equals(strtolower($hash), md5($password)) ? $candidate : null;
+        }
         return password_verify($password, $hash) && $candidate !== null ? $candidate : null;
     });
     if ($usuario === null) {

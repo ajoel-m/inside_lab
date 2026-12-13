@@ -44,7 +44,7 @@ function csrfToken(): string
 function loginUsuario(int $id, string $nombre, string $rol): void
 {
     iniciarSesionSegura();
-    if ($id < 1 || !in_array($rol, ['usuario', 'administrador'], true)) {
+    if ($id < 1 || !in_array($rol, ['usuario', 'soporte', 'administrador'], true)) {
         throw new InvalidArgumentException('Invalid session identity');
     }
     if (!session_regenerate_id(true)) {

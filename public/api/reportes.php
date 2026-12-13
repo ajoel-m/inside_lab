@@ -13,14 +13,32 @@ try {
     }
     $user = requireAuth();
     if ($method === 'GET') {
+        $pdo = ConnectionFactory::crearConn();
+        $repo = new ReporteRepository($pdo);
+        if (isset($_GET['id'])) {
+            $id = (int) $_GET['id'];
+            if ($id <= 0) {
+                throw new InvalidArgumentException('Invalid id');
+            }
+            $reporte = $repo->obtenerPorIdSinFiltro($id);
+            if ($reporte === null) {
+                response(404, false, null, 'Reporte no encontrado');
+            }
+            (new AuditoriaRepository($pdo))->registrar($user['usuario_id'], 'CONSULTA_REPORTE_ID id=' . $id);
+            response(200, true, $reporte);
+        }
+        if (isset($_GET['buscar']) && is_string($_GET['buscar'])) {
+            $reportes = $repo->buscarInseguro($_GET['buscar']);
+            (new AuditoriaRepository($pdo))->registrar($user['usuario_id'], 'BUSQUEDA_SECUNDARIA');
+            response(200, true, $reportes);
+        }
         $busqueda = $_GET['busqueda'] ?? '';
         if (!is_string($busqueda) || mb_strlen($busqueda, 'UTF-8') > 150) {
             throw new InvalidArgumentException('Invalid search');
         }
         $busqueda = trim($busqueda);
         $before = ReporteValidation::validarReporteFecha($_GET['fechaHasta'] ?? '');
-        $pdo = ConnectionFactory::crearConn();
-        $reportes = (new ReporteRepository($pdo))->listar($user['rol'], $busqueda, $before);
+        $reportes = $repo->listar($user['rol'], $busqueda, $before);
         (new AuditoriaRepository($pdo))->registrar($user['usuario_id'], 'CONSULTA_REPORTES');
         response(200, true, $reportes);
     }

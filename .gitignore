@@ -1,2 +1,8 @@
-#tests
+# tests
 tests/
+
+# Environment variables
+.env*
+
+# logs 
+logs/*.log
