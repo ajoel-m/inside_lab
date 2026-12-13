@@ -1,28 +1,25 @@
-import { apiRequest } from "./api";
+import { apiRequest } from './api.js';
 
 const formLogin = document.getElementById('form-login');
 const alerta = document.getElementById('mostrar-alerta-login');
 
-function mostrarAlerta(tipo, mensaje='danger'){
-    alerta.className = `alert alert-${tipo}`;
-    alerta.textContent = mensaje;
-    alerta.classList.remove('d-none');
-}
-
-formLogin?.addEventListener('submit', async (e) =>{
-    e.preventDefault();
-    const credenciales = {
-        correo: formLogin.correo.value.trim(),
-        clave: formLogin.password.value.trim(),
-    };
-    try{
+formLogin.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = formLogin.querySelector('[type="submit"]');
+    button.disabled = true;
+    try {
         await apiRequest('/api/login.php', {
             method: 'POST',
-            body: credenciales,
+            body: JSON.stringify({
+                correo: formLogin.elements.correo.value.trim(),
+                password: formLogin.elements.password.value,
+            }),
         });
-        formLogin.reset();
-        window.location.href('/reportes.php');
-    } catch(err){
-        mostrarAlerta(err.error || 'No se pudo iniciar sesión');
+        window.location.href = '/reportes.html';
+    } catch (error) {
+        alerta.className = 'alert alert-danger';
+        alerta.textContent = error.message || 'No se pudo iniciar sesión';
+    } finally {
+        button.disabled = false;
     }
-})
+});

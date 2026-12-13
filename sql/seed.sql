@@ -1,14 +1,14 @@
 USE inside_lab;
 
 INSERT INTO usuarios (id, nombre, correo, clave, rol) VALUES
-(1, 'Andrea Salgado', 'andrea.salgado@salacontrol.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'usuario'),
-(2, 'Diego Paredes', 'diego.paredes@salacontrol.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'usuario'),
-(3, 'Lucia Benitez', 'lucia.benitez@salacontrol.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'usuario'),
-(4, 'Carlos Montes', 'carlos.montes@salacontrol.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'usuario'),
-(5, 'Mariana Rios', 'mariana.rios@salacontrol.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'administrador'),
-(6, 'Jorge Herrera', 'jorge.herrera@salacontrol.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'usuario'),
-(7, 'Operador Espejo', 'espejo.sala@salacontrol.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'usuario'),
-(8, 'Elena Quiroga', 'elena.quiroga@salacontrol.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'usuario');
+(1, 'Andrea Pachas', 'andrea.salgado@salacontrol.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'usuario'),
+(2, 'Diego Paredes', 'diego.paredes@salacontrol.local', '$2y$12$LG.th8dkmOZCvUJi/D1a6uHM8nvW9IZO7KePRckE.V8K0PW5Mbnka', 'usuario'),
+(3, 'Lucia Benitez', 'lucia.benitez@salacontrol.local', '$2y$12$bIp1y4jb5fdcTPwuZ13Kr.8wEO91JmBMb87zWU0qTK3yCS40FXY9e', 'usuario'),
+(4, 'Carlos Montes', 'carlos.montes@salacontrol.local', '$2y$12$QKRYVZqPNYeNqabYnRd0/Ob1AKqSl.JaHwO/mMDy2G7uDiKjwzA6u', 'usuario'),
+(5, 'Mariana Rios', 'mariana.rios@salacontrol.local', '$2y$12$LLwbX.I2NQi70zbNQS2WQ.S5hYe4rF2KeI3FdiNG1avoPq.UAuMMa', 'administrador'),
+(6, 'Jorge Herrera', 'jorge.herrera@salacontrol.local', '$2y$12$A7ECQ5B3z2kzJqqWNw6ONORDSyvd8zWg9tsc12TZYnB1udqnqcelu', 'usuario'),
+(7, 'Rafael Medina', 'rafael.medina@salacontrol.local', '$2y$12$4/Jmw4jRAUA8f6crEor47u0u4HbUkcWEmA.BGZeTHLoxSpsfqNMo2', 'usuario'),
+(8, 'Elena Quiroga', 'elena.quiroga@salacontrol.local', '$2y$12$SL0mLd9jWxutbUphWQUhh.JtdlMb7kNETLX/9hewCTTlagKt.S6d2', 'usuario');
 
 INSERT INTO reportes (id, usuario_id, codigo_clave, titulo, detalle, es_reservado, creado_en) VALUES
 (1, 1, 'SA-201-N', 'Verificacion de cerradura electromagnetica Sala Aislada', 'Prueba de bloqueo y liberacion manual a las 08:10. Tiempo de respuesta 0.4s, sin fallos.', 0, '2026-12-01 08:15:00'),
@@ -35,7 +35,8 @@ INSERT INTO reportes (id, usuario_id, codigo_clave, titulo, detalle, es_reservad
 (22, 7, 'SA-789-ESP', 'Segundo registro cruzado de terminal SA-01', 'La sesion activa en Sala Aislada empleo un parametro de contexto previo a la apertura del turno. Codigo: ECO-409.', 1, '2026-12-04 01:55:00'),
 (23, 3, 'SA-294-C', 'Conciliacion semanal de tarjetas de proximidad', 'Ninguna tarjeta reportada como extraviada; dos tarjetas pendientes de renovacion.', 0, '2026-12-04 18:00:00'),
 (24, 1, 'SA-301-N', 'Revision de alertas de puerta de Sala Aislada', 'Unicamente dos aperturas autorizadas en horario diurno; cierre automatico correcto.', 0, '2026-12-05 08:40:00'),
-(25, 5, 'SA-825-RES', 'Directiva interna sobre trazas de auditoria', 'Mantener integridad de registros y revisar cualquier acceso desde cuentas inactivas o con licencia.', 1, '2026-12-05 10:15:00');
+(25, 5, 'SA-825-RES', 'Directiva interna sobre trazas de auditoria', 'Mantener integridad de registros y revisar cualquier acceso desde cuentas inactivas o con licencia.', 1, '2026-12-05 10:15:00'),
+(26, 6, 'SA-238-T', 'Entrega de consola al turno nocturno', 'Se entrega SA-01 con el lector de proximidad pendiente de revision. Rafael Medina presta apoyo para comprobar la continuidad del registro; la consola conserva el contexto del turno anterior hasta completar la verificacion.', 0, '2026-12-02 22:10:00');
 
 INSERT INTO registros (id, usuario_id, accion, fecha) VALUES
 (1, 1, 'LOGIN_EXITOSO terminal=RECEPCION_01', '2026-12-01 08:00:12'),

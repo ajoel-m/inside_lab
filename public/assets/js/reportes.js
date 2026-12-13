@@ -1,82 +1,91 @@
-import { apiRequest } from "./api";
-import { clearElement, createCell } from "./dom";
+import { apiRequest } from './api.js';
+import { clearElement, createCell } from './dom.js';
 
 const tbody = document.getElementById('tabla-reportes');
-const formBuscar = document.getElementById('form-buscar');
-const inputBuscar = document.getElementById('input-buscar');
+const formBuscar = document.getElementById('form-buscar-reporte');
 const formCrear = document.getElementById('form-crear-reporte');
-const selectReservado = document.getElementById('select-reservado');
-const btnLogout = document.getElementById('btn-logout');
-const alerta = document.getElementById('alerta-estado');
+const alerta = document.getElementById('mensaje-alerta');
 
-function mostrarAlerta(mensaje, tipo='danger'){
-    alerta.className = `alert alerta-${tipo}`;
+function mostrarAlerta(mensaje, tipo = 'danger') {
+    alerta.className = `alert alert-${tipo}`;
     alerta.textContent = mensaje;
-    alerta.classList.remove('d-none');
 }
 
-function renderReportes(items){
+function manejarError(error) {
+    if (error.status === 401) {
+        window.location.href = '/login.html';
+        return;
+    }
+    mostrarAlerta(error.message || 'No se pudo completar la operación');
+}
+
+function renderReportes(items) {
     clearElement(tbody);
-    for(const item of items){
+    for (const item of items) {
         const tr = document.createElement('tr');
-        tr.appendChild(createCell(item.usuario_id));
-        tr.appendChild(createCell(item.usuario));
-        tr.appendChild(createCell(item.codigo_clave));
-        tr.appendChild(createCell(item.titulo));
-        tr.appendChild(createCell(item.detalle));
-        tr.appendChild(createCell(item.es_reservado));
-        tr.appendChild(createCell(item.creado_en));
+        for (const value of [item.id, item.usuario, item.codigo_clave, item.titulo,
+            item.detalle, item.es_reservado ? 'Sí' : 'No', item.creado_en]) {
+            tr.appendChild(createCell(value));
+        }
         tbody.appendChild(tr);
     }
+    if (items.length === 0) mostrarAlerta('No hay reportes para estos filtros', 'info');
 }
 
-async function cargarReportes(termino = ''){
-    try{
-        const query = termino ? `?q=${encodeURIComponent(termino)}` : '';
-        const data = await apiRequest(`/api/reportes.php${query}`);
-        renderReportes(data.reportes || []);
-    } catch(err){
-        if(err.status = 401){
-            window.location.href = 'login.php';
-            return;
-        }
-        mostrarAlerta(err.error || 'No se pudieron cargar los mensajes');
+async function cargarReportes() {
+    const params = new URLSearchParams({
+        busqueda: formBuscar.elements.busqueda.value.trim(),
+        fechaHasta: formBuscar.elements.fechaHasta.value,
+    });
+    const result = await apiRequest(`/api/reportes.php?${params}`);
+    renderReportes(result.data);
+}
+
+formBuscar.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = formBuscar.querySelector('button');
+    button.disabled = true;
+    alerta.className = 'd-none';
+    try {
+        await cargarReportes();
+    } catch (error) {
+        manejarError(error);
+    } finally {
+        button.disabled = false;
     }
-}
-
-formBuscar?.addEventListener('submit', (e) =>{
-        e.preventDefault();
-        cargarReportes(inputBuscar.value.trim());
 });
 
-formCrear?.addEventListener('submit', async (e) =>{
-    e.preventDefault();
-    const payload = {
-        codigo_clave: formCrear.codigo_clave.value.trim(),
-        titulo: formCrear.titulo.value.trim(),
-        detalle: formCrear.detalle.value.trim(),
-        es_reservado: formCrear.es_reservado.value.trim()
-    };
-
-    try{
+formCrear.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = formCrear.querySelector('[type="submit"]');
+    button.disabled = true;
+    try {
         await apiRequest('/api/reportes.php', {
-            method:'POST',
-            body: JSON.stringify(payload),
+            method: 'POST',
+            body: JSON.stringify({
+                codigo_clave: formCrear.elements.codigo_clave.value.trim(),
+                titulo: formCrear.elements.titulo.value.trim(),
+                detalle: formCrear.elements.detalle.value.trim(),
+                es_reservado: formCrear.elements.es_reservado.checked,
+            }),
         });
         formCrear.reset();
-        mostrarAlerta('Reporte guardado correctamente', 'success');
-        await cargarReportes(inputBuscar?.value.trim() || '');
-    } catch(err){
-        mostrarAlerta(err.error || 'Error al guardar el reporte');
+        mostrarAlerta('Reporte guardado correctamente. Los reservados solo los ve el administrador', 'success');
+        await cargarReportes();
+    } catch (error) {
+        manejarError(error);
+    } finally {
+        button.disabled = false;
     }
 });
 
-btnLogout?.addEventListener('click', async() =>{
-    try{
-        await apiRequest('/api/logout.php', {method: 'POST'});
-    } finally{
-        window.location.href = '/login.php';
+document.getElementById('btn-logout').addEventListener('click', async () => {
+    try {
+        await apiRequest('/api/logout.php', { method: 'POST' });
+        window.location.href = '/login.html';
+    } catch (error) {
+        manejarError(error);
     }
 });
 
-cargarReportes();
+cargarReportes().catch(manejarError);

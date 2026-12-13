@@ -1,56 +1,41 @@
 <?php
-declare(strict_types= 1);
-require_once __DIR__ ."/Usuario.php";
-final class UsuarioRepository{
-    public function __construct(
-        private readonly PDO $pdo
-    ){
-    }
+declare(strict_types=1);
+require_once __DIR__ . '/Usuario.php';
 
-    public function listar(string $busqueda='', ?string $rol = null) : array{
-        $sql = 'SELECT id, nombre, correo, rol FROM usuarios WHERE 1 = 1';
+final class UsuarioRepository
+{
+    public function __construct(private readonly PDO $pdo) {}
+
+    public function listar(string $busqueda = '', ?string $rol = null): array
+    {
+        $sql = 'SELECT id, nombre, correo, rol FROM usuarios WHERE 1=1';
         $params = [];
-
-        if($busqueda !== ''){
-            $sql .= ' AND (nombre LIKE :busqueda OR correo LIKE :busqueda)';
-            $params['busqueda'] = '%' . $busqueda . '%';
+        if ($busqueda !== '') {
+            $sql .= ' AND (nombre LIKE :nombre OR correo LIKE :correo)';
+            $params['nombre'] = $params['correo'] = '%' . $busqueda . '%';
         }
-
-        if($rol !== null && $rol !== ''){
-            $sql .= ' AND (rol LIKE :rol';
-            $params['rol'] = $rol;
+        if ($rol !== null && $rol !== '') {
+            $sql .= ' AND rol = :rol';
+            $params['rol'] = UsuarioValidation::validarUsuarioRol($rol);
         }
-
-        $sql .= ' ORDER BY nombre ASC';
-
-        $stmt = $this->pdo->prepare($sql);
+        $stmt = $this->pdo->prepare($sql . ' ORDER BY nombre ASC');
         $stmt->execute($params);
-
-        $usuarios = [];
-        while($fila = $stmt->fetch()){
-            $usuarios[] = Usuario::desdeFila($fila);
-        }
-        return $usuarios;
-    }
-    public function buscarPorCorreo(string $correo): mixed{
-        $sql = 'SELECT id, nombre, correo, clave, rol FROM usuarios WHERE correo = :correo';
-        $params['correo'] = $correo;
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-        $salida = $stmt->fetch();
-        if(!is_array($salida)){
-            return null;
-        }
-        return Usuario::desdeFila($salida);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function buscarPorId(int $id): mixed{
-        $sql = 'SELECT id, nombre, correo, clave, rol FROM usuarios WHERE id = :id';
-        $params['id'] = $id;
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-        
-        $usuario = Usuario::desdeFila($stmt->fetch());
-        return $usuario;
+    public function buscarPorCorreo(string $correo): ?Usuario
+    {
+        $stmt = $this->pdo->prepare('SELECT id, nombre, correo, clave, rol FROM usuarios WHERE correo = :correo');
+        $stmt->execute(['correo' => $correo]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : Usuario::desdeFila($row);
+    }
+
+    public function buscarPorId(int $id): ?Usuario
+    {
+        $stmt = $this->pdo->prepare('SELECT id, nombre, correo, clave, rol FROM usuarios WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : Usuario::desdeFila($row);
     }
 }

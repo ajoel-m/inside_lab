@@ -19,10 +19,12 @@ final class ConnectionFactory
 
         $dsn = "mysql:host={$server};dbname={$dbnm};charset=utf8mb4";
 
-        return new PDO($dsn, $user, $passw, [
+        $pdo = new PDO($dsn, $user, $passw, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false
         ]);
+        $pdo->exec("SET time_zone = '+00:00'");
+        return $pdo;
     }
 }

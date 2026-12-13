@@ -1,5 +1,6 @@
 <?php
-declare(strict_types= 1);
+declare(strict_types=1);
+require_once __DIR__ . '/validation/ReporteValidation.php';
 
 class Reporte{
     
@@ -12,6 +13,12 @@ class Reporte{
         private readonly bool $es_reservado,
         private readonly DateTimeImmutable $fecha_creado
     ){
+        if ($id < 1 || $usuario_id < 1) {
+            throw new DomainException('Invalid report identity');
+        }
+        ReporteValidation::validarCodigo($codigo_clave);
+        ReporteValidation::validarReporteTitulo($titulo);
+        ReporteValidation::validarReporteDetalle($detalle);
     }
 
     public static function desdeFila(array $fila): self{
@@ -22,7 +29,7 @@ class Reporte{
             titulo: (string) $fila['titulo'],
             detalle: (string) $fila['detalle'],
             es_reservado: (bool) $fila['es_reservado'],
-            fecha_creado: new DateTimeImmutable((string) $fila['fecha_creado'])
+            fecha_creado: new DateTimeImmutable((string) $fila['creado_en'], new DateTimeZone('UTC'))
         );
     }
     public function getId(): int {return $this->id;}

@@ -1,34 +1,29 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . "/../../config/ConnectionFactory.php";
-require_once __DIR__ . "/../../config/sesion.php";
-require_once __DIR__ . "/../../src/Auditoria.php";
-require_once __DIR__ . "/../../src/AuditoriaRepository.php";
-require_once __DIR__ . "/../../src/http/json.php";
-require_once __DIR__ . "/../../src/seguridad/Autorizacion.php";
-require_once __DIR__ . "/../../src/validation/RegistroValidation.php";
+require_once __DIR__ . '/../../config/ConnectionFactory.php';
+require_once __DIR__ . '/../../src/AuditoriaRepository.php';
+require_once __DIR__ . '/../../src/seguridad/Autorizacion.php';
+require_once __DIR__ . '/../../src/validation/RegistroValidation.php';
 
-
-
-
-$usuario = requireAdmin();
-if($_SERVER['REQUEST_METHOE'] !== 'GET'){
-    response(400, false, ['error' => 'Metodo no permitido']);
+try {
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+        header('Allow: GET');
+        response(405, false, null, 'Método no permitido');
+    }
+    $user = requireAdmin();
+    $accion = $_GET['accion'] ?? '';
+    if (!is_string($accion) || mb_strlen($accion, 'UTF-8') > 120) {
+        throw new InvalidArgumentException('Invalid action');
+    }
+    $before = RegistroValidation::registroValidarFecha($_GET['fechaHasta'] ?? '');
+    $pdo = ConnectionFactory::crearConn();
+    $audit = new AuditoriaRepository($pdo);
+    $registros = $audit->listar(trim($accion), $before);
+    $audit->registrar($user['usuario_id'], 'VER_AUDITORIA_COMPLETA');
+    response(200, true, $registros);
+} catch (InvalidArgumentException | DomainException $exception) {
+    response(400, false, null, 'Filtros inválidos');
+} catch (Throwable $exception) {
+    error_log('Audit operation failed: ' . $exception->getMessage());
+    response(500, false, null, 'Error interno del servidor');
 }
-
-$accion = $_GET['accion'];
-if(!is_string($accion)){
-    response(400, false, ['error' => 'El formato de acción es inválido']);
-}
-$fecha = $_GET['fechaHasta'];
-if(RegistroValidation::registroValidarFecha($fecha) ===false || 
-RegistroValidation::registroValidarFecha($fecha) ===null){
-    response(400, false, ['error' => 'El formato de fecha es inválido']);
-}
-$usuario_id = $usuario['usuario_id'];
-$pdo = ConnectionFactory::crearConn();
-$audRepo = new AuditoriaRepository($pdo);
-
-$registros = $audRepo->listar($accion, $fecha);
-
-response(200, true, $registros);

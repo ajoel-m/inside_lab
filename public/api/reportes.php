@@ -1,67 +1,56 @@
 <?php
-declare(strict_types= 1);
+declare(strict_types=1);
+require_once __DIR__ . '/../../config/ConnectionFactory.php';
+require_once __DIR__ . '/../../src/ReporteRepository.php';
+require_once __DIR__ . '/../../src/AuditoriaRepository.php';
+require_once __DIR__ . '/../../src/seguridad/Autorizacion.php';
 
-require_once __DIR__ . "/../../config/ConnectionFactory.php";
-require_once __DIR__ . "/../../config/sesion.php";
-require_once __DIR__ . "/../../src/Reporte.php";
-require_once __DIR__ . "/../../src/ReporteRepository.php";
-require_once __DIR__ . "/../../src/validation/ReporteValidation.php";
-require_once __DIR__ . "/../../src/http/json.php";
-require_once __DIR__ . "/../../src/seguridad/Autorizacion.php";
-
-$user = requireAuth();
-$pdo = ConnectionFactory::crearConn();
-$rprRepo = new ReporteRepository($pdo);
-$method = $_SERVER['REQUEST_METHOD'];
-
-if($method === 'GET'){
-    $filtros = [
-        'busqueda' => $_GET['busqueda']??'',
-        'fechaHasta' => $_GET['fechaHasta'] ?? ''
-    ];
-    
-    if(!is_string(ReporteValidation::validarReporteDetalle($filtros['busqueda']))){
-        response(400, false, ['error' => 'La búsqueda es inválida']);
+try {
+    $method = $_SERVER['REQUEST_METHOD'];
+    if (!in_array($method, ['GET', 'POST'], true)) {
+        header('Allow: GET, POST');
+        response(405, false, null, 'Método no permitido');
     }
-
-    if(!is_string($filtros['fechaHasta']) || ReporteValidation::validarReporteFecha($filtros['fechaHasta'])===null){
-        response(400, false, ['error' => 'El filtro de fecha es inválido']);
+    $user = requireAuth();
+    if ($method === 'GET') {
+        $busqueda = $_GET['busqueda'] ?? '';
+        if (!is_string($busqueda) || mb_strlen($busqueda, 'UTF-8') > 150) {
+            throw new InvalidArgumentException('Invalid search');
+        }
+        $busqueda = trim($busqueda);
+        $before = ReporteValidation::validarReporteFecha($_GET['fechaHasta'] ?? '');
+        $pdo = ConnectionFactory::crearConn();
+        $reportes = (new ReporteRepository($pdo))->listar($user['rol'], $busqueda, $before);
+        (new AuditoriaRepository($pdo))->registrar($user['usuario_id'], 'CONSULTA_REPORTES');
+        response(200, true, $reportes);
     }
-
-    $reportes = [];
-    $reportes = $rprRepo->listar($filtros['busqueda'], $filtros['fechaHasta']);
-
-
-    response(200, true, $reportes);
-}
-
-if($method='POST'){
+    requireCsrf();
     $input = getJsonInput();
-    $titulo = $input['titulo'];
-    if(!is_string(ReporteValidation::validarReporteTitulo($titulo))){
-        response(400, false, ['error' => 'El formato del título es inválido']);
-    }
-    $detalle = $input['detalle'];
-    if(!is_string(ReporteValidation::validarReporteDetalle($detalle))){
-        response(400, false, ['error' => 'El formato del detalle es inválido']);
-    }
-    $codigo_clave = $input['codigo_clave'];
-    if(!is_string($codigo_clave)){
-        response(400, false, ['error' => 'El código no puede estar vacío']);
-    }
-    $es_reservado = $input['es_reservado'];
-    if(!is_bool(ReporteValidation::validarReporteReservado($input['es_reservado']))){
-        response(400, false, ['error' => 'El formato del campo de la reserva es inválido']);
-    }
-
-    $flag = $rprRepo->crearRegistro(
-        (int) $user['usuario_id'], $codigo_clave, $titulo, $detalle, $es_reservado
+    $codigo = ReporteValidation::validarCodigo($input['codigo_clave'] ?? null);
+    $titulo = ReporteValidation::validarReporteTitulo($input['titulo'] ?? null);
+    $detalle = ReporteValidation::validarReporteDetalle($input['detalle'] ?? null);
+    $reserved = ReporteValidation::validarReporteReservado($input['es_reservado'] ?? null);
+    $pdo = ConnectionFactory::crearConn();
+    $pdo->beginTransaction();
+    try {
+        $created = (new ReporteRepository($pdo))->crearRegistro(
+            $user['usuario_id'], $codigo, $titulo, $detalle, (int) $reserved
         );
-    if(!$flag){
-        response(400, false, ['error' => 'No se pudo guardar el reporte']);
+        if (!$created) {
+            throw new RuntimeException('Report creation failed');
+        }
+        (new AuditoriaRepository($pdo))->registrar($user['usuario_id'], 'CREAR_REPORTE codigo=' . $codigo);
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $exception;
     }
-    response(200, true, ['message' => 'El reporte se guardó con éxito']);
+    response(201, true, ['message' => 'El reporte se guardó con éxito']);
+} catch (InvalidArgumentException | DomainException $exception) {
+    response(400, false, null, 'Datos o filtros inválidos');
+} catch (Throwable $exception) {
+    error_log('Report operation failed: ' . $exception->getMessage());
+    response(500, false, null, 'Error interno del servidor');
 }
-
-header('Allow: GET or POST');
-response(400, false, ['error' => 'Metodos permitidos: GET o POST']);

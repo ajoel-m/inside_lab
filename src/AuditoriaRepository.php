@@ -1,52 +1,46 @@
 <?php
+declare(strict_types=1);
+require_once __DIR__ . '/Auditoria.php';
 
-declare(strict_types= 1);
-require_once __DIR__ ."/Auditoria.php";
+final class AuditoriaRepository
+{
+    public function __construct(private readonly PDO $pdo) {}
 
-class AuditoriaRepository{
-    public function __construct(
-        private readonly PDO $pdo){
-    }
-
-    public function listar(string $accion ='', ?DateTimeImmutable $fechaHasta = null): ?array{
-        $sql = 'SELECT r.id as id, r.usuario_id as usuario_id, u.nombre as usuario, r.accion as accion, r.fecha as fecha FROM registros r INNER JOIN usuarios u ON u.id = r.usuario_id WHERE 1=1';
-        $params=[];
-
-        if($accion !==''){
+    public function listar(string $accion = '', ?DateTimeImmutable $fechaHasta = null): array
+    {
+        $sql = 'SELECT r.*, u.nombre AS usuario FROM registros r JOIN usuarios u ON u.id = r.usuario_id WHERE 1=1';
+        $params = [];
+        if ($accion !== '') {
             $sql .= ' AND r.accion = :accion';
             $params['accion'] = $accion;
         }
-
-        if($fechaHasta !== null){
-            $sql .= ' AND r.fecha <= :fecha_hasta';
-            $params['fecha'] = $fechaHasta->format('Y-m-d H:i:s');
+        if ($fechaHasta !== null) {
+            $sql .= ' AND r.fecha < :before';
+            $params['before'] = $fechaHasta->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
         }
-
-        $sql .= ' ORDER BY fecha DESC';
-        $stmt = $this->pdo->prepare($sql);
+        $stmt = $this->pdo->prepare($sql . ' ORDER BY r.fecha DESC, r.id DESC');
         $stmt->execute($params);
-
-
         $logs = [];
-        while($fila = $stmt->fetch()){
-            $logs[] = Auditoria::desdeFila($fila);
+        while ($fila = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $registro = Auditoria::desdeFila($fila);
+            $logs[] = [
+                'id' => $registro->getId(),
+                'usuario_id' => $registro->getUsuarioId(),
+                'usuario' => (string) $fila['usuario'],
+                'accion' => $registro->getAccion(),
+                'fecha' => $registro->getFecha()->format('Y-m-d H:i:s'),
+            ];
         }
-
         return $logs;
     }
-}
 
-/*
-
-$fechaInput = $_GET['fecha'] ?? '';
-$fechaHasta = null;
-
-if ($fechaInput !== '') {
-    $parsed = DateTimeImmutable::createFromFormat('Y-m-d', $fechaInput);
-    if ($parsed !== false) {
-        $fechaHasta = $parsed;
+    public function registrar(int $usuario_id, string $accion): void
+    {
+        $accion = trim($accion);
+        if ($usuario_id < 1 || $accion === '' || mb_strlen($accion, 'UTF-8') > 120) {
+            throw new InvalidArgumentException('Invalid audit entry');
+        }
+        $stmt = $this->pdo->prepare('INSERT INTO registros (usuario_id, accion) VALUES (:usuario_id, :accion)');
+        $stmt->execute(['usuario_id' => $usuario_id, 'accion' => $accion]);
     }
 }
-
-$logs = $repo->listar(accion: $_GET['accion'] ?? '', fechaHasta: $fechaHasta);
-*/

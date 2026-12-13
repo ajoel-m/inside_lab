@@ -68,45 +68,19 @@ final class UsuarioValidation{
         return $correoValidado;
     }
 
-    private const int MINLONGPASSW = 8;
-    private const int MAXLONGPASSW = 8;
-    public static function validarUsuarioPassw(mixed $passw): bool{
-        if(!is_string($passw)){
+    public static function validarUsuarioPassw(mixed $passw): string
+    {
+        if (!is_string($passw) || $passw === '' || strlen($passw) > 4096) {
             throw new InvalidArgumentException('Contraseña inválida');
         }
-
-        if(!$passw === ''){
-            throw new InvalidArgumentException('La contraseña no puede estar vacía');
-        }
-
-        $longBytes = strlen($passw);
-
-        if($longBytes < self::MINLONGPASSW || $longBytes > self::MAXLONGPASSW){
-            throw new InvalidArgumentException(sprintf('La longitud de la contraseña debe estar entre %d y %d caracteres', self::MINLONGPASSW, self::MAXLONGPASSW));
-        }
-
-        return true;
+        return $passw;
     }
 
-    private const MAXLONGROL = 20;
-    public static function validarUsuarioRol(mixed $rol): string{
-        if(!is_string($rol)){
+    public static function validarUsuarioRol(mixed $rol): string
+    {
+        if (!is_string($rol) || !in_array($rol, ['usuario', 'administrador'], true)) {
             throw new InvalidArgumentException('Rol inválido');
         }
-        $candidato = trim($rol);
-        if($candidato === ''){
-            throw new InvalidArgumentException('El rol no puede estar vacío');
-        }
-        if(preg_match('/\s/u', $candidato)===1){
-            throw new InvalidArgumentException('Caracteres invalidos en el rol');
-        }
-        if(mb_strlen($candidato) >self::MAXLONGROL){
-            throw new InvalidArgumentException('El rol excede la longitud máxima');
-        }
-
-        return $candidato;
+        return $rol;
     }
-
-    
-
 }
