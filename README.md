@@ -105,9 +105,6 @@ El servidor integrado es solo para desarrollo. Sirve exclusivamente `public/`, n
 |---|---|---|
 | Andrea Pachas · usuaria | `andrea.pachas@salacontrol.local` | `password` |
 
-Solo Andrea mantiene `password` como entrada pública del laboratorio. Todas las contraseñas del seed se almacenan como hashes; las demás cuentas tienen contraseñas aleatorias diferentes que no se publican aquí.
-
-**Para quien prepara el laboratorio:** conserva las demás credenciales por separado o instala hashes propios antes de realizar pruebas administrativas. Los hashes no permiten recuperar las contraseñas. Estos cambios en `seed.sql` solo afectan nuevas cargas: no actualizan una base ya poblada. No uses estas cuentas fuera del laboratorio.
 
 ### Uso y reglas
 
