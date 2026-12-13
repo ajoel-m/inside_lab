@@ -105,7 +105,7 @@ El servidor integrado es solo para desarrollo. Sirve exclusivamente `public/`, n
 |---|---|---|
 | Andrea Pachas · usuaria | `andrea.pachas@salacontrol.local` | `password` |
 
-El nombre del personaje cambió; se conserva su correo original para no modificar la credencial de acceso. Solo Andrea mantiene `password` como entrada pública del laboratorio. Todas las contraseñas del seed se almacenan como hashes; las demás cuentas tienen contraseñas aleatorias diferentes que no se publican aquí.
+Solo Andrea mantiene `password` como entrada pública del laboratorio. Todas las contraseñas del seed se almacenan como hashes; las demás cuentas tienen contraseñas aleatorias diferentes que no se publican aquí.
 
 **Para quien prepara el laboratorio:** conserva las demás credenciales por separado o instala hashes propios antes de realizar pruebas administrativas. Los hashes no permiten recuperar las contraseñas. Estos cambios en `seed.sql` solo afectan nuevas cargas: no actualizan una base ya poblada. No uses estas cuentas fuera del laboratorio.
 
@@ -241,7 +241,7 @@ The built-in server is for development only. Serve only `public/`, never the rep
 |---|---|---|
 | Andrea Pachas · regular user | `andrea.pachas@salacontrol.local` | `password` |
 
-The character's name changed; her original email remains unchanged to preserve the login credential. Only Andrea retains `password` as the lab's public entry point. All seed passwords are stored as hashes; the other accounts have different random passwords that are not published here.
+Only Andrea retains `password` as the lab's public entry point. All seed passwords are stored as hashes; the other accounts have different random passwords that are not published here.
 
 **For the lab maintainer:** retain the other credentials separately or install your own hashes before administrative testing. Passwords cannot be recovered from their hashes. These `seed.sql` changes only affect new imports: they do not update an already populated database. Never use these accounts outside the lab.
 

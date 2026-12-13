@@ -11,7 +11,7 @@ INSERT INTO usuarios (id, nombre, correo, clave, rol) VALUES
 (8, 'Elena Quiroga', 'elena.quiroga@salacontrol.local', '$2y$12$SL0mLd9jWxutbUphWQUhh.JtdlMb7kNETLX/9hewCTTlagKt.S6d2', 'usuario');
 
 INSERT INTO usuarios (id, nombre, correo, clave, rol, es_legacy, codigo_recuperacion) VALUES
-(9, 'Soporte Heredado', 'soporte@salacontrol.local', 'b73eae5d66accc5b54b260fab09e4831', 'soporte', 1, NULL);
+(9, 'Mantenimiento Lectores SA-01', 'soporte@salacontrol.local', 'b73eae5d66accc5b54b260fab09e4831', 'soporte', 1, NULL);
 
 UPDATE usuarios SET codigo_recuperacion = 'REF-409' WHERE id = 5;
 
