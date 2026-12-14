@@ -15,7 +15,11 @@
                 <a href="reportes.html">Reportes</a>
                 <a href="admin_panel.html" aria-current="page">Administración</a>
             </nav>
-            <button id="btn-logout" type="button" class="btn btn-outline-light ms-sm-auto">Cerrar sesión</button>
+            <div class="d-flex align-items-center gap-2 ms-sm-auto">
+                <span id="badge-rol" class="btn btn-sm btn-secondary disabled opacity-100 d-none"></span>
+                <button id="btn-abrir-recuperacion" type="button" class="btn btn-outline-warning btn-sm d-none" data-bs-toggle="modal" data-bs-target="#modal-recuperacion">Recuperación de cuenta</button>
+                <button id="btn-logout" type="button" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
+            </div>
         </div>
     </header>
 
@@ -59,6 +63,40 @@
             </div>
         </section>
     </main>
-    <script type="module" src="assets/js/admin.js"></script>
+
+    <div class="modal fade" id="modal-recuperacion" tabindex="-1" aria-labelledby="modal-recuperacion-titulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title console-section-title" id="modal-recuperacion-titulo">Recuperación de cuenta</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <form id="form-recuperar-cuenta">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="input-rec-usuario-id" class="form-label">ID de usuario</label>
+                            <input id="input-rec-usuario-id" name="usuario_id" type="number" min="1" required class="form-control" placeholder="Ej. 5">
+                        </div>
+                        <div class="mb-3">
+                            <label for="input-rec-codigo" class="form-label">Código de recuperación</label>
+                            <input id="input-rec-codigo" name="codigo_recuperacion" type="text" required maxlength="64" class="form-control" placeholder="Ej. REF-409">
+                        </div>
+                        <div class="mb-3">
+                            <label for="input-rec-clave" class="form-label">Nueva contraseña</label>
+                            <input id="input-rec-clave" name="nueva_clave" type="password" required minlength="8" class="form-control">
+                        </div>
+                        <span id="mensaje-recuperacion" role="status" aria-live="polite" class="d-none"></span>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" id="btn-recuperar-cuenta" class="btn btn-sm btn-warning">Restablecer contraseña</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="assets/js/admin.js?v=2"></script>
 </body>
 </html>
