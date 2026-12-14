@@ -4,5 +4,8 @@ tests/
 # Environment variables
 .env*
 
-# lqfogs 
+# logs 
 logs/*.log
+
+# sol
+scripts/sol/

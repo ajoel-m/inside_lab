@@ -8,13 +8,14 @@ formLogin.addEventListener('submit', async (event) => {
     const button = formLogin.querySelector('[type="submit"]');
     button.disabled = true;
     try {
-        await apiRequest('/api/login.php', {
+        const res = await apiRequest('/api/login.php', {
             method: 'POST',
             body: JSON.stringify({
                 correo: formLogin.elements.correo.value.trim(),
                 password: formLogin.elements.password.value,
             }),
         });
+        sessionStorage.setItem('rol', res?.data?.user?.rol || '');
         window.location.href = '/reportes.html';
     } catch (error) {
         alerta.className = 'alert alert-danger';
